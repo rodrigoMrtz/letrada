@@ -15,14 +15,19 @@ import java.util.List;
 public class WordService {
 
     private final WordRepository wordrepository;
+    private final WordNormalizer wordNormalizer;
 
-    public WordService(WordRepository wordrepository) {
+    public WordService(
+            WordRepository wordrepository,
+            WordNormalizer wordNormalizer
+    ) {
         this.wordrepository = wordrepository;
+        this.wordNormalizer = wordNormalizer;
     }
 
     public WordResponse create(CreateWordRequest request) {
         Word word = new Word();
-        word.setWord(request.word());
+        word.setWord(wordNormalizer.normalize(request.word()));
         word.setLanguage(request.language());
         word.setCategory(request.category());
         word.setDifficulty(request.difficulty());
@@ -49,7 +54,7 @@ public class WordService {
         Word word = wordrepository.findById(id)
             .orElseThrow(() -> new WordNotFoundException(id));
 
-        word.setWord(request.word());
+        word.setWord(wordNormalizer.normalize(request.word()));
         word.setLanguage(request.language());
         word.setCategory(request.category());
         word.setDifficulty(request.difficulty());
