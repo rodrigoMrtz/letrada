@@ -70,4 +70,21 @@ class GameTest {
             () -> game.addAttempt(List.of())
         );
     }
+
+    @Test
+    void shouldExposeRemainingAttemptsAndFinishedState() {
+        Game game = new Game("CASAS");
+
+        assertEquals(Game.MAX_ATTEMPTS, game.getRemainingAttempts());
+        assertTrue(!game.isFinished());
+
+        game.addAttempt(List.of());
+        game.finishAttempt("CASAS", "CASAS");
+
+        assertEquals(Game.MAX_ATTEMPTS - 1, game.getRemainingAttempts());
+        assertTrue(game.isFinished());
+        assertThrows(UnsupportedOperationException.class,
+            () -> game.getAttempts().add(List.of())
+        );
+    }
 }
