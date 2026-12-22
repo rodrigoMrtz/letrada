@@ -1,6 +1,7 @@
 package br.com.letrada.game;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Game {
@@ -21,11 +22,19 @@ public class Game {
     }
 
     public List<List<LetterResult>> getAttempts() {
-        return attempts;
+        return Collections.unmodifiableList(attempts);
     }
 
     public GameStatus getStatus() {
         return status;
+    }
+
+    public int getRemainingAttempts() {
+        return MAX_ATTEMPTS - attempts.size();
+    }
+
+    public boolean isFinished() {
+        return status != GameStatus.IN_PROGRESS;
     }
 
     public void addAttempt(List<LetterResult> attempt) {
@@ -41,7 +50,7 @@ public class Game {
             );
         }
 
-        attempts.add(attempt);
+        attempts.add(List.copyOf(attempt));
     }
 
     public void setStatus(GameStatus status) {
