@@ -30,4 +30,32 @@ public class WordNormalizerTest {
 
         assertThat(result).isEqualTo("CARRO");
     }
+
+    @Test
+    void shouldRemoveAcuteAccentFromWord() {
+        String result = wordNormalizer.normalize("ÁGUIA");
+
+        assertThat(result).isEqualTo("AGUIA");
+    }
+
+    @Test
+    void shouldRemoveTildeFromWord() {
+        String result = wordNormalizer.normalize("LIMÃO");
+
+        assertThat(result).isEqualTo("LIMAO");
+    }
+
+    @Test
+    void shouldRemoveCedillaAndAccentsFromWord() {
+        String result = wordNormalizer.normalize("coração");
+
+        assertThat(result).isEqualTo("CORACAO");
+    }
+
+    @Test
+    void shouldNormalizeAccentedWordWithSpacesAndMixedCase() {
+        String result = wordNormalizer.normalize("  LiMãO  ");
+
+        assertThat(result).isEqualTo("LIMAO");
+    }
 }

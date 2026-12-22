@@ -9,6 +9,7 @@ import br.com.letrada.dto.word.UpdateWordRequest;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -22,6 +23,9 @@ import static org.mockito.ArgumentMatchers.any;
 class WordServiceTest {
     @Mock
     private WordRepository wordRepository;
+
+    @Mock
+    private WordNormalizer wordNormalizer;
 
     @InjectMocks 
     private WordService wordService;
@@ -41,6 +45,9 @@ class WordServiceTest {
         savedWord.setCategory("geral");
         savedWord.setDifficulty("EASY");
         
+        when(wordNormalizer.normalize("LIVRO"))
+            .thenReturn("LIVRO");
+
         // quando o método save do repositório for chamado com qualquer objeto Word, retorne o savedWord
         when(wordRepository.save(any(Word.class)))
             .thenReturn(savedWord);
@@ -54,7 +61,30 @@ class WordServiceTest {
         assertThat(response.category()).isEqualTo(savedWord.getCategory());
         assertThat(response.difficulty()).isEqualTo(savedWord.getDifficulty());
 
+        verify(wordNormalizer).normalize("LIVRO");
         verify(wordRepository).save(any(Word.class));
+    }
+
+    @Test
+    void shouldNormalizeAccentedWordWhenCreating() {
+        CreateWordRequest request = new CreateWordRequest(
+            "águia",
+            "pt-BR",
+            "animais",
+            "EASY"
+        );
+
+        when(wordNormalizer.normalize("águia"))
+            .thenReturn("AGUIA");
+        when(wordRepository.save(any(Word.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+        WordResponse response = wordService.create(request);
+
+        ArgumentCaptor<Word> wordCaptor = ArgumentCaptor.forClass(Word.class);
+        verify(wordRepository).save(wordCaptor.capture());
+        assertThat(wordCaptor.getValue().getWord()).isEqualTo("AGUIA");
+        assertThat(response.word()).isEqualTo("AGUIA");
     }
 
     @Test 
@@ -112,6 +142,9 @@ class WordServiceTest {
         when(wordRepository.findById(1L))
             .thenReturn(java.util.Optional.of(existingWord));
 
+        when(wordNormalizer.normalize("CASAS"))
+            .thenReturn("CASAS");
+
         when(wordRepository.save(existingWord))
             .thenReturn(existingWord);
 
@@ -131,7 +164,36 @@ class WordServiceTest {
         assertThat(response.difficulty()).isEqualTo(request.difficulty());
 
         verify(wordRepository).findById(1L);
+        verify(wordNormalizer).normalize("CASAS");
         verify(wordRepository).save(existingWord);
+    }
+
+    @Test
+    void shouldNormalizeAccentedWordWhenUpdating() {
+        Word existingWord = new Word();
+        existingWord.setWord("LIVRO");
+        existingWord.setLanguage("pt-BR");
+        existingWord.setCategory("geral");
+        existingWord.setDifficulty("EASY");
+
+        UpdateWordRequest request = new UpdateWordRequest(
+            "limão",
+            "pt-BR",
+            "frutas",
+            "EASY"
+        );
+
+        when(wordRepository.findById(1L))
+            .thenReturn(java.util.Optional.of(existingWord));
+        when(wordNormalizer.normalize("limão"))
+            .thenReturn("LIMAO");
+        when(wordRepository.save(existingWord))
+            .thenReturn(existingWord);
+
+        WordResponse response = wordService.update(1L, request);
+
+        assertThat(existingWord.getWord()).isEqualTo("LIMAO");
+        assertThat(response.word()).isEqualTo("LIMAO");
     }
 
     @Test
