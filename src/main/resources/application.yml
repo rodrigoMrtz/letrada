@@ -20,4 +20,5 @@ spring:
           format_sql: true
   
 server:
-  port: 8080
+  # Render informa a porta em PORT; local continua 8080.
+  port: ${PORT:8080}

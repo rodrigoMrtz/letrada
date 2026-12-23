@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: letrada-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /swagger-ui.html
+    envVars:
+      # PostgreSQL externo gratuito (ex.: Neon). Preencher no painel do Render.
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # URL pública do front na Vercel. Pode separar várias origens por vírgula.
+      - key: FRONTEND_ORIGIN
+        sync: false
