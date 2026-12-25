@@ -41,7 +41,7 @@ class GameServiceTest {
     private GameService gameService;
 
     @Test 
-    void shouldStartGameWithAnActiveWord() {
+    void shouldStartGameWithASecretEligibleWord() {
         Word word = new Word(
             "LIVRO",
             "pt_BR",
@@ -50,7 +50,7 @@ class GameServiceTest {
             true
         );
 
-        when(wordRepository.findAllByActiveTrue())
+        when(wordRepository.findAllByActiveTrueAndSecretEligibleTrue())
             .thenReturn(List.of(word));
         
         Game game = gameService.startGame();
@@ -61,14 +61,14 @@ class GameServiceTest {
     }
     
     @Test 
-    void shouldThrowExceptionWhenThereAreNoActiveWords() {
-        when(wordRepository.findAllByActiveTrue())
+    void shouldThrowExceptionWhenThereAreNoSecretEligibleWords() {
+        when(wordRepository.findAllByActiveTrueAndSecretEligibleTrue())
             .thenReturn(List.of());
 
         assertThatThrownBy(() -> gameService.startGame())
             .isInstanceOf(IllegalStateException.class)
             .hasMessage(
-                "Não existem palavras ativas disponíveis para iniciar uma partida."
+                "Não existem palavras secretas disponíveis para iniciar uma partida."
             );
     }
 
