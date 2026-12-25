@@ -14,7 +14,11 @@ function normalizeLetter(letter) {
 
 export default function App() {
   const [game, setGame] = useState(null);
-  const [currentGuess, setCurrentGuess] = useState("");
+  // A tentativa e um array de 5 casas ("" = vazia) e o cursor diz em qual
+  // casa a proxima letra entra. E isso que permite clicar numa posicao e
+  // digitar direto nela, sem apagar as letras vizinhas.
+  const [currentGuess, setCurrentGuess] = useState(["", "", "", "", ""]);
+  const [cursor, setCursor] = useState(0);
   const [message, setMessage] = useState({ text: "Sorteando uma palavra...", error: false });
   const [busy, setBusy] = useState(true);
   const [waking, setWaking] = useState(false);
@@ -48,7 +52,8 @@ export default function App() {
   }, []);
 
   const newGame = useCallback(async () => {
-    setCurrentGuess("");
+    setCurrentGuess(["", "", "", "", ""]);
+    setCursor(0);
     setMessage({ text: "Sorteando uma palavra...", error: false });
     try {
       const created = await runWithWakeState(startGame);
@@ -71,16 +76,17 @@ export default function App() {
 
   const sendGuess = useCallback(async () => {
     if (!game || game.status !== "IN_PROGRESS" || busy) return;
-    if (currentGuess.length !== 5) {
+    if (currentGuess.some((letter) => letter === "")) {
       setMessage({ text: "A palavra precisa ter 5 letras.", error: true });
       shake();
       return;
     }
     setMessage({ text: "Conferindo...", error: false });
     try {
-      const updated = await runWithWakeState(() => submitGuess(game.id, currentGuess));
+      const updated = await runWithWakeState(() => submitGuess(game.id, currentGuess.join("")));
       setGame(updated);
-      setCurrentGuess("");
+      setCurrentGuess(["", "", "", "", ""]);
+      setCursor(0);
       if (updated.status === "WON") setMessage({ text: "Você acertou!", error: false });
       else if (updated.status === "LOST") setMessage({ text: "Fim de jogo.", error: false });
       else setMessage({
@@ -99,16 +105,32 @@ export default function App() {
     if (rawKey === "ENTER") {
       sendGuess();
     } else if (rawKey === "BACKSPACE") {
-      setCurrentGuess((guess) => guess.slice(0, -1));
+      // Apaga a letra da casa selecionada; se ela ja estiver vazia,
+      // volta uma casa e apaga a de la (igual ao Termo).
+      if (currentGuess[cursor] !== "") {
+        setCurrentGuess((guess) => guess.map((letter, i) => (i === cursor ? "" : letter)));
+      } else if (cursor > 0) {
+        setCurrentGuess((guess) => guess.map((letter, i) => (i === cursor - 1 ? "" : letter)));
+        setCursor(cursor - 1);
+      }
       setMessage({ text: "", error: false });
+    } else if (rawKey === "ARROW_LEFT") {
+      setCursor((position) => Math.max(0, position - 1));
+    } else if (rawKey === "ARROW_RIGHT") {
+      setCursor((position) => Math.min(4, position + 1));
     } else {
       const letter = normalizeLetter(rawKey);
       if (/^[A-Z]$/.test(letter)) {
-        setCurrentGuess((guess) => (guess.length < 5 ? guess + letter : guess));
+        const nextGuess = currentGuess.map((current, i) => (i === cursor ? letter : current));
+        setCurrentGuess(nextGuess);
+        // Avanca para a proxima casa vazia a direita; se nao houver,
+        // anda uma casa (sem passar da ultima).
+        const nextEmpty = nextGuess.findIndex((current, i) => i > cursor && current === "");
+        setCursor(nextEmpty === -1 ? Math.min(4, cursor + 1) : nextEmpty);
         setMessage({ text: "", error: false });
       }
     }
-  }, [busy, game, helpOpen, sendGuess]);
+  }, [busy, cursor, currentGuess, game, helpOpen, sendGuess]);
 
   useEffect(() => {
     function onKeyDown(event) {
@@ -119,6 +141,12 @@ export default function App() {
       } else if (event.key === "Backspace") {
         event.preventDefault();
         handleKey("BACKSPACE");
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        handleKey("ARROW_LEFT");
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        handleKey("ARROW_RIGHT");
       } else if (/^[a-zA-ZçÇáàâãéèêíïóôõöúüñ]$/u.test(event.key)) {
         handleKey(event.key);
       }
@@ -142,7 +170,7 @@ export default function App() {
         </div>
 
         <div className="board-wrap">
-          <Board attempts={game?.attempts || []} currentGuess={currentGuess} status={game?.status} shakeRow={shakeRow} />
+          <Board attempts={game?.attempts || []} currentGuess={currentGuess} cursor={cursor} onSelectPosition={setCursor} status={game?.status} shakeRow={shakeRow} />
           {busy && (
             <div className="loading-card" role="status">
               <span className="spinner" aria-hidden="true" />

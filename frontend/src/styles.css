@@ -35,6 +35,8 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 .board-row.shake { animation: shake .42s ease-in-out; }
 .tile { display: grid; place-items: center; border: 2px solid var(--border); border-radius: .42rem; background: rgb(23 33 28 / 74%); font-size: clamp(1.55rem, 8vw, 2.15rem); font-weight: 900; line-height: 1; text-transform: uppercase; user-select: none; }
 .tile.filled { border-color: #829087; animation: pop .12s ease-out; }
+button.tile { padding: 0; color: inherit; cursor: pointer; }
+.tile.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgb(142 230 174 / 35%); }
 .tile.correct, .key.correct { border-color: var(--correct); background: var(--correct); color: #fff; }
 .tile.present, .key.present { border-color: var(--present); background: var(--present); color: #1d1905; }
 .tile.absent, .key.absent { border-color: var(--absent); background: var(--absent); color: #c6cec8; }

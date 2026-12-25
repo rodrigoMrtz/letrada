@@ -27,6 +27,7 @@ export default function HelpDialog({ open, onClose }) {
         <button className="icon-button" type="button" onClick={onClose} aria-label="Fechar ajuda">×</button>
       </div>
       <p>Você tem 6 tentativas para descobrir uma palavra de 5 letras. Acentos não são necessários.</p>
+      <p>Toque numa casa da linha atual para escolher onde a próxima letra entra.</p>
       <Example word="MUNDO" highlightIndex={0} status="correct" />
       <p><strong>Verde:</strong> letra na posição certa.</p>
       <Example word="PRAIA" highlightIndex={1} status="present" />

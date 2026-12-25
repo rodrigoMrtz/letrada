@@ -4,7 +4,7 @@ const STATUS_LABEL = {
   ABSENT: "ausente",
 };
 
-export default function Board({ attempts, currentGuess, status, shakeRow }) {
+export default function Board({ attempts, currentGuess, cursor, onSelectPosition, status, shakeRow }) {
   return (
     <section className="board" aria-label="Grade de tentativas">
       {Array.from({ length: 6 }, (_, rowIndex) => {
@@ -19,7 +19,23 @@ export default function Board({ attempts, currentGuess, status, shakeRow }) {
                 "tile",
                 result ? result.status.toLowerCase() : "",
                 !result && letter ? "filled" : "",
+                isCurrent && columnIndex === cursor ? "selected" : "",
               ].join(" ");
+              if (isCurrent) {
+                // Casa da tentativa atual: clicavel, para escolher onde a
+                // proxima letra entra (igual ao Termo).
+                return (
+                  <button
+                    type="button"
+                    className={className}
+                    key={columnIndex}
+                    onClick={() => onSelectPosition(columnIndex)}
+                    aria-label={`Posição ${columnIndex + 1}${letter ? `, letra ${letter}` : ", vazia"}`}
+                  >
+                    {letter}
+                  </button>
+                );
+              }
               return (
                 <div
                   className={className}
