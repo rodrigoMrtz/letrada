@@ -10,4 +10,5 @@ public interface WordRepository extends JpaRepository<Word, Long> {
 
     Optional<Word> findByWordIgnoreCaseAndActiveTrue(String word);
     List<Word> findAllByActiveTrue();
+    List<Word> findAllByActiveTrueAndSecretEligibleTrue();
 }

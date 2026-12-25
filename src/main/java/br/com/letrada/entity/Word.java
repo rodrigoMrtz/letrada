@@ -22,6 +22,9 @@ public class Word {
     private String difficulty;
     @Column (nullable = false)
     private Boolean active = true;
+    // true = pode ser sorteada como palavra secreta; false = só vale como tentativa
+    @Column (name = "secret_eligible", nullable = false)
+    private Boolean secretEligible = false;
     @Column (name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -79,6 +82,14 @@ public class Word {
 
     public void setActive(Boolean active) {
         this.active = active;
+    }
+
+    public Boolean getSecretEligible() {
+        return secretEligible;
+    }
+
+    public void setSecretEligible(Boolean secretEligible) {
+        this.secretEligible = secretEligible;
     }
 
     public LocalDateTime getCreatedAt() {

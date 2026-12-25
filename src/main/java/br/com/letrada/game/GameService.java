@@ -27,11 +27,11 @@ public class GameService {
     }
 
     public Game startGame() {
-        List<Word> activeWords = wordRepository.findAllByActiveTrue();
+        List<Word> activeWords = wordRepository.findAllByActiveTrueAndSecretEligibleTrue();
 
         if(activeWords.isEmpty()) {
             throw new IllegalStateException(
-                "Não existem palavras ativas disponíveis para iniciar uma partida.");
+                "Não existem palavras secretas disponíveis para iniciar uma partida.");
         }
 
         int randomIndex = ThreadLocalRandom.current()
